@@ -1,0 +1,29 @@
+# Environment
+.env
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Logs (no file logging by default; ignore if added later)
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+DiabeticRetinopahyTrainedModel.pth

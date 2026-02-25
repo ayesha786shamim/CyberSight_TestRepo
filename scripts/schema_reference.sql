@@ -1,0 +1,52 @@
+-- CyberSight DB schema reference (Azure SQL).
+-- Use this when creating a new database. For existing DBs, only run the PasswordSetTokens block at the end.
+
+-- ************************************************************************
+-- Doctors
+-- ************************************************************************
+-- CREATE TABLE Doctors (
+--     doctor_id INT IDENTITY(1,1) PRIMARY KEY,
+--     first_name NVARCHAR(100) NOT NULL,
+--     last_name NVARCHAR(100) NOT NULL,
+--     email NVARCHAR(255) NOT NULL UNIQUE,
+--     password_hash NVARCHAR(255) NOT NULL,
+--     is_active BIT NOT NULL DEFAULT 1,
+--     created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+-- );
+
+-- ************************************************************************
+-- Roles
+-- ************************************************************************
+-- CREATE TABLE Roles (
+--     role_id INT IDENTITY(1,1) PRIMARY KEY,
+--     role_name NVARCHAR(50) NOT NULL UNIQUE
+-- );
+-- INSERT INTO Roles (role_name) VALUES ('Doctor');
+-- INSERT INTO Roles (role_name) VALUES ('Administrator');
+
+-- ************************************************************************
+-- UserRoles
+-- ************************************************************************
+-- CREATE TABLE UserRoles (
+--     id INT IDENTITY(1,1) PRIMARY KEY,
+--     doctor_id INT NOT NULL,
+--     role_id INT NOT NULL,
+--     CONSTRAINT FK_UserRoles_Doctor FOREIGN KEY (doctor_id) REFERENCES Doctors(doctor_id) ON DELETE CASCADE,
+--     CONSTRAINT FK_UserRoles_Role FOREIGN KEY (role_id) REFERENCES Roles(role_id) ON DELETE CASCADE,
+--     CONSTRAINT UQ_DoctorRole UNIQUE (doctor_id, role_id)
+-- );
+
+-- ************************************************************************
+-- PasswordSetTokens (set-password invite flow) – run if not already present
+-- ************************************************************************
+-- IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PasswordSetTokens')
+-- BEGIN
+--     CREATE TABLE PasswordSetTokens (
+--         token NVARCHAR(128) NOT NULL PRIMARY KEY,
+--         doctor_id INT NOT NULL,
+--         expires_at DATETIME2 NOT NULL,
+--         CONSTRAINT FK_PasswordSetTokens_Doctors FOREIGN KEY (doctor_id) REFERENCES Doctors(doctor_id) ON DELETE CASCADE
+--     );
+--     CREATE INDEX IX_PasswordSetTokens_expires_at ON PasswordSetTokens(expires_at);
+-- END
+-- GO
