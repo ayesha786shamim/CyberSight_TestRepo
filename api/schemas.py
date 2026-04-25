@@ -122,7 +122,6 @@ class DoctorUpdate(BaseModel):
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     email: Optional[str] = None
-    password: Optional[str] = None
     is_active: Optional[bool] = None
 
 
