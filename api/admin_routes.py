@@ -106,7 +106,7 @@ def get_doctor(
     "/doctors/{doctor_id}",
     response_model=DoctorResponse,
     summary="Update doctor or temporary block",
-    description="Update name, email, password, or is_active (block/unblock).",
+    description="Update name, email, or is_active (block/unblock). Password is not changed; doctor uses set-password link if needed.",
 )
 def update_doctor(
     doctor_id: int,
@@ -119,7 +119,6 @@ def update_doctor(
             first_name=body.first_name,
             last_name=body.last_name,
             email=body.email,
-            password=body.password,
             is_active=body.is_active,
         )
     except pyodbc.IntegrityError:
