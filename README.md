@@ -45,7 +45,7 @@
    ```
 
 5. **Optional: environment variables**  
-   Copy `.env.example` to `.env` and adjust if needed (host, port, CORS, rate limit). Defaults work without a `.env` file.
+   Copy `.env.example` to `.env` and adjust (only `.env` holds secrets; it is not committed).
 
 6. **Model file**  
    Place your trained ViT weights at:  
@@ -55,10 +55,7 @@
 
 ## Run the API
 
-**One way to run (use this):**
-
-1. **Windows:** Double-click **`start_api.bat`**  
-   **Or** in a terminal: `python main.py`
+1. In the project root (with venv activated): `python main.py`
 2. Open in browser: **http://localhost:8000/api/documentation**
 3. Use **POST /predict/diabetic_retinopathy** → Choose File (image) → Execute
 
@@ -146,7 +143,6 @@ CyberSight_Backend/
 ├── scripts/              # Helpers (hash_password, update_doctor_password)
 ├── tests/                # Pytest API tests
 ├── main.py               # FastAPI app entry point
-├── start_api.bat         # Start API (Windows)
 └── requirements.txt
 ```
 
