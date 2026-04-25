@@ -92,13 +92,15 @@ if settings.RATE_LIMIT_ENABLED and settings.MAX_REQUESTS_PER_MINUTE > 0:
     app.add_middleware(RateLimitMiddleware, max_requests_per_minute=settings.MAX_REQUESTS_PER_MINUTE)
 
 # CORS: allow frontend (e.g. doctor dashboard) to call this API from another origin
-app.add_middleware(
-    CORSMiddleware,
+_cors = dict(
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+if settings.CORS_ALLOW_HF_SPACE:
+    _cors["allow_origin_regex"] = r"https://[a-zA-Z0-9_.-]+\.hf\.space"
+app.add_middleware(CORSMiddleware, **_cors)
 
 
 # --- Global error handlers (validation and unhandled exceptions) ---

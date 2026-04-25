@@ -1,6 +1,23 @@
+---
+title: CyberSight Medical AI API
+emoji: 🩺
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
+
 # CyberSight Backend – Medical AI API
 
 **Industrial / clinical decision-support backend** for AI-powered diabetic retinopathy detection. Built with FastAPI and a Vision Transformer (ViT) model. Accepts retinal fundus images (JPG/JPEG/PNG) and returns classification with optional Explainable AI (saliency heatmap). Suitable for integration into clinical workflows and deployment as a separate model service.
+
+## Hugging Face Spaces
+
+- Create a [Space](https://huggingface.co/new-space) with the **Docker** SDK, then connect it to this repository (or copy these files in).
+- The container runs **uvicorn** on the port in the `PORT` environment variable (Hugging Face sets this, default `7860` in the `Dockerfile`).
+- **Build secrets / variables (recommended):** set `DATABASE_CONNECTION_STRING` (ODBC; same shape as in `.env.example`), `SECRET_KEY`, and optionally `FRONTEND_URL`, SMTP, and `CORS_ORIGINS` (comma-separated) for your own domains. CORS to `https://<yourspace>.hf.space` is allowed when `CORS_ALLOW_HF_SPACE` is true (default).
+- The API docs are at `/api/documentation` on your Space URL.
+- The trained weights `models/DiabeticRetinopahyTrainedModel.pth` are large; this repo **tracks them with Git LFS** so `git push` to GitHub works for files over 100 MB. Install [Git LFS](https://git-lfs.com/) before push.
 
 ---
 
@@ -122,7 +139,7 @@ Runs API tests under `tests/` (health, model metadata, prediction path). Local r
 
 ## Project structure
 
-Files and folders below match the repository. **Not committed** (see `.gitignore`): `.env`, `venv/`, `__pycache__/`, `logs/`, and `models/*.pth` (place weights locally; name must match `MODEL_REGISTRY` in `config/settings.py`).
+Files and folders below match the repository. **Not committed** (see `.gitignore`): `.env`, `venv/`, `__pycache__/`, `logs/`. Model weights `models/DiabeticRetinopahyTrainedModel.pth` are stored with **Git LFS** (clone with a Git LFS client).
 
 ```
 CyberSight_Backend/

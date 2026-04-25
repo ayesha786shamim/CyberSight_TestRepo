@@ -6,6 +6,7 @@ Application and model configuration.
   interpretations, preprocessing (mean/std), etc. Routes and services read from here.
 """
 import json
+import os
 from pathlib import Path
 from typing import Dict, List, Any, Union
 from pydantic_settings import BaseSettings
@@ -34,6 +35,11 @@ class Settings(BaseSettings):
     CORS_ORIGINS: List[str] = Field(
         default=["http://localhost:3000", "http://localhost:3001"],
         env="CORS_ORIGINS",
+    )
+    CORS_ALLOW_HF_SPACE: bool = Field(
+        default=True,
+        env="CORS_ALLOW_HF_SPACE",
+        description="If True, also allow any origin matching *.hf.space (Hugging Face Spaces).",
     )
 
     @field_validator("CORS_ORIGINS", mode="before")
@@ -116,6 +122,11 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+if _p := os.environ.get("PORT"):
+    try:
+        object.__setattr__(settings, "PORT", int(_p))
+    except (ValueError, TypeError):
+        pass
 
 # -----------------------------------------------------------------------------
 # Medical disclaimer (included with every prediction response).
