@@ -27,7 +27,7 @@
 
 1. **Clone / open the project**
    ```bash
-   cd "CyberSight Backend"
+   cd CyberSight_Backend
    ```
 
 2. **Create virtual environment**
@@ -72,7 +72,7 @@ Doctor and administrator login, and admin CRUD for doctors, use **Azure SQL Data
    DATABASE_CONNECTION_STRING=Driver={ODBC Driver 18 for SQL Server};Server=tcp:YOUR_SERVER.database.windows.net,1433;Database=YOUR_DATABASE;Uid=YOUR_USER;Pwd=YOUR_PASSWORD;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;
    ```
 2. **Tables**: `Doctors`, `Roles`, `UserRoles` (see your schema). Ensure `Roles` has rows: `Doctor`, `Administrator`.
-3. **Set-password flow (invite doctors without password):** Run **once** the script `scripts/create_password_set_tokens_table.sql` on your database. This creates the `PasswordSetTokens` table. When an admin adds a new doctor, the system generates a 12-hour token and sends a "set your password" email (or logs the link if SMTP is not configured). Configure `FRONTEND_URL` and optionally SMTP in `.env` (see `.env.example`).
+3. **Set-password flow (invite doctors without password):** Create the `PasswordSetTokens` table if it does not exist. The commented **PasswordSetTokens** block at the end of `scripts/schema_reference.sql` shows the exact `CREATE TABLE` and index; run that section **once** on your database. When an admin adds a new doctor, the system generates a 12-hour token and sends a "set your password" email (or logs the link if SMTP is not configured). Configure `FRONTEND_URL` and optionally SMTP in `.env` (see `.env.example`).
 4. **First administrator**: Insert a row into `Doctors` (with `password_hash` from bcrypt) and a row in `UserRoles` linking that doctor to the Administrator role. You can use a small script or add the first admin via an existing tool, then use "Add New Clinician" in the app to create more users.
 
 **Auth & admin API:**
@@ -116,34 +116,73 @@ This system is an **AI-assisted decision support tool** for qualified healthcare
 pytest tests/ -v
 ```
 
-Runs health-check and prediction tests (prediction uses a small in-memory image).
+Runs API tests under `tests/` (health, model metadata, prediction path). Local runs with model weights can exercise the full predict flow; without the trained checkpoint, the predict test may be skipped depending on your environment.
 
 ---
 
-## Project Structure
+## Project structure
+
+Files and folders below match the repository. **Not committed** (see `.gitignore`): `.env`, `venv/`, `__pycache__/`, `logs/`, and `models/*.pth` (place weights locally; name must match `MODEL_REGISTRY` in `config/settings.py`).
 
 ```
 CyberSight_Backend/
-├── api/                 # HTTP routes, schemas, dependencies
-│   ├── admin_routes.py   # Admin CRUD for doctors
-│   ├── auth_routes.py    # Login (JWT)
-│   ├── routes.py         # Health, models, predict
-│   ├── schemas.py        # Pydantic request/response models
-│   └── dependencies.py   # Auth (require_admin, etc.)
-├── config/               # Settings (env, model registry, CORS)
-├── database/             # Azure SQL (db.py, connection helpers)
-├── explainable_ai/       # Saliency heatmap (Explainable AI)
-├── models/               # ViT model definition + .pth weights
-├── services/             # Business logic
-│   ├── admin_service.py  # Doctor CRUD
-│   ├── auth_service.py   # Auth, password hashing
-│   ├── prediction_service.py
-│   └── model_api_client.py
-├── utils/                # Logging, JWT, preprocessing, rate limit
-├── scripts/              # Helpers (hash_password, update_doctor_password)
-├── tests/                # Pytest API tests
-├── main.py               # FastAPI app entry point
-└── requirements.txt
+├── .env.example              # Template for .env (copy and fill secrets)
+├── .gitignore
+├── README.md
+├── main.py                    # FastAPI app: lifespan, CORS, rate limit, routers
+├── requirements.txt
+│
+├── api/                       # HTTP layer
+│   ├── __init__.py
+│   ├── admin_routes.py        # Admin CRUD (doctors)
+│   ├── auth_routes.py         # Login (JWT)
+│   ├── dependencies.py        # require_admin, etc.
+│   ├── routes.py              # Health, models, predict
+│   └── schemas.py             # Pydantic models
+│
+├── config/
+│   ├── __init__.py
+│   └── settings.py            # Settings, MODEL_REGISTRY, disclaimers
+│
+├── database/
+│   ├── __init__.py
+│   └── db.py                  # Azure SQL (pyodbc)
+│
+├── explainable_ai/
+│   ├── __init__.py
+│   └── saliency.py            # Saliency / XAI helpers
+│
+├── models/
+│   ├── __init__.py
+│   ├── vision_transformer.py  # ViT + checkpoint loading
+│   └── DiabeticRetinopahyTrainedModel.pth   # not in git; add locally
+│
+├── services/                  # Business logic
+│   ├── __init__.py
+│   ├── admin_service.py
+│   ├── auth_service.py
+│   ├── email_service.py
+│   ├── model_api_client.py     # When USE_MODEL_API=True
+│   ├── password_set_service.py
+│   └── prediction_service.py
+│
+├── utils/
+│   ├── __init__.py
+│   ├── app_logger.py
+│   ├── fundus_validator.py     # CLIP / fundus checks
+│   ├── jwt_utils.py
+│   ├── preprocessing.py
+│   └── rate_limit.py
+│
+├── scripts/                    # One-off / reference utilities
+│   ├── hash_password.py
+│   ├── schema_reference.sql    # Table snippets incl. PasswordSetTokens
+│   ├── test_explainability.py
+│   └── update_doctor_password.py
+│
+└── tests/
+    ├── conftest.py
+    └── test_api.py
 ```
 
 ---
