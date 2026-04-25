@@ -69,7 +69,7 @@ Doctor and administrator login, and admin CRUD for doctors, use **Azure SQL Data
 
 1. **Set connection string** in `.env`:
    ```env
-   DATABASE_CONNECTION_STRING=Driver={ODBC Driver 18 for SQL Server};Server=tcp:cybersight.database.windows.net,1433;Database=cybersightDb;Uid=cybersightDb;Pwd=YOUR_PASSWORD;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;
+   DATABASE_CONNECTION_STRING=Driver={ODBC Driver 18 for SQL Server};Server=tcp:YOUR_SERVER.database.windows.net,1433;Database=YOUR_DATABASE;Uid=YOUR_USER;Pwd=YOUR_PASSWORD;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;
    ```
 2. **Tables**: `Doctors`, `Roles`, `UserRoles` (see your schema). Ensure `Roles` has rows: `Doctor`, `Administrator`.
 3. **Set-password flow (invite doctors without password):** Run **once** the script `scripts/create_password_set_tokens_table.sql` on your database. This creates the `PasswordSetTokens` table. When an admin adds a new doctor, the system generates a 12-hour token and sends a "set your password" email (or logs the link if SMTP is not configured). Configure `FRONTEND_URL` and optionally SMTP in `.env` (see `.env.example`).
