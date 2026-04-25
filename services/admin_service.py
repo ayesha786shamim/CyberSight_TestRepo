@@ -73,6 +73,7 @@ def get_doctor(doctor_id: int) -> Optional[dict]:
         (doctor_id,),
     )
     if not row:
+        print("We are here in get doctor");
         return None
     doctor_id_, first_name, last_name, email, is_active, created_at = row
     roles = get_roles_for_doctor(doctor_id_)
@@ -137,10 +138,9 @@ def update_doctor(
     first_name: Optional[str] = None,
     last_name: Optional[str] = None,
     email: Optional[str] = None,
-    password: Optional[str] = None,
     is_active: Optional[bool] = None,
 ) -> Optional[dict]:
-    """Update doctor fields. Email must stay unique. Password is hashed if provided. Returns updated doctor or None if not found."""
+    """Update doctor fields. Email must stay unique. Returns updated doctor or None if not found. Password is not changed here; doctor uses set-password link if needed."""
     doctor = get_doctor(doctor_id)
     if not doctor:
         return None
@@ -156,9 +156,6 @@ def update_doctor(
     if email is not None:
         updates.append("email = ?")
         params.append(email.strip().lower())
-    if password is not None and password.strip():
-        updates.append("password_hash = ?")
-        params.append(hash_password(password))
     if is_active is not None:
         updates.append("is_active = ?")
         params.append(1 if is_active else 0)
