@@ -36,19 +36,3 @@ jobs:
         env:
           CI: "true"
         run: pytest tests/ -v --tb=short
-
-      - name: Set up Docker Buildx
-        if: github.event_name == 'push'
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build Docker image (CI only, no registry push)
-        if: github.event_name == 'push'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: false
-          load: true
-          tags: cybersight-backend:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
