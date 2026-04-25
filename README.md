@@ -184,9 +184,3 @@ CyberSight_Backend/
     ├── conftest.py
     └── test_api.py
 ```
-
----
-
-## License
-
-For academic / final year project use as required by your institution.
