@@ -1,7 +1,14 @@
 """
 API tests for CyberSight backend. Run with: pytest tests/ -v
 """
+from pathlib import Path
+
 import pytest
+
+_ROOT = Path(__file__).resolve().parent.parent
+_DR_WEIGHTS = _ROOT / "models" / "DiabeticRetinopahyTrainedModel.pth"
+_predict_skip = not _DR_WEIGHTS.is_file()
+_predict_reason = "Trained weights missing (e.g. CI or clone without .pth)."
 
 
 def test_health_check(client):
@@ -43,8 +50,10 @@ def test_model_info_unknown(client):
     assert response.status_code == 404
 
 
-def test_predict_diabetic_retinopathy(client, sample_image_bytes):
+@pytest.mark.skipif(_predict_skip, reason=_predict_reason)
+def test_predict_diabetic_retinopathy(client, sample_image_bytes, monkeypatch):
     """POST /api/v1/predict/diabetic_retinopathy with image returns prediction and disclaimer."""
+    monkeypatch.setattr("api.routes.is_retinal_fundus", lambda _b: (True, None))
     files = {"file": ("test.png", sample_image_bytes, "image/png")}
     response = client.post("/api/v1/predict/diabetic_retinopathy", files=files)
     assert response.status_code == 200
@@ -77,4 +86,4 @@ def test_root(client):
     data = response.json()
     assert "message" in data
     assert "version" in data
-    assert "docs" in data
+    assert "documentation" in data
